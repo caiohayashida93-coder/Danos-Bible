@@ -1,0 +1,294 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  BookOpen, 
+  Search, 
+  CheckSquare, 
+  ChevronRight, 
+  ArrowLeft,
+  Info,
+  CheckCircle2,
+  Clock,
+  Layout
+} from 'lucide-react';
+
+// --- BANCO DE DADOS DE EXEMPLO ---
+const PROCEDURES = [
+  {
+    id: 1,
+    category: "Abertura de Casa",
+    title: "Alinhamento do Salão",
+    content: "O alinhamento deve ser feito usando o fio da cerâmica como guia. \n\n1. Puxe todas as mesas para o centro.\n2. Verifique se os pés das mesas não estão balançando.\n3. Coloque os jogos americanos a 2 dedos da borda da mesa.\n4. Certifique-se que o sal e pimenta estão abastecidos.",
+    image: "https://images.unsplash.com/photo-1550966841-3ee322878b44?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 2,
+    category: "Atendimento",
+    title: "Serviço de Vinhos",
+    content: "1. Apresente o rótulo pelo lado direito do cliente.\n2. Remova a cápsula abaixo do gargalo.\n3. Limpe o bocal com o lito.\n4. Sirva uma dose de prova para quem solicitou.\n5. Após aprovação, sirva as mulheres primeiro e o anfitrião por último.",
+    image: "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 3,
+    category: "Fechamento",
+    title: "Limpeza de Máquina de Café",
+    content: "Este procedimento deve ser feito rigorosamente todas as noites para evitar amargor no café do dia seguinte.\n\n1. Retire os filtros e coloque em água quente com detergente clorado.\n2. Use o filtro cego para fazer o 'backflush'.\n3. Limpe os bicos de vapor com pano úmido exclusivo.",
+    image: null
+  }
+];
+
+const INITIAL_CHECKLISTS = [
+  { id: 101, task: "Ligar luzes do deck", category: "Abertura", completed: false },
+  { id: 102, task: "Checar validade dos sucos", category: "Abertura", completed: false },
+  { id: 103, task: "Polir 50 taças de vinho", category: "Setup", completed: false },
+  { id: 104, task: "Ligar ar-condicionado (23°C)", category: "Abertura", completed: false },
+  { id: 105, task: "Organizar comandas no totem", category: "Setup", completed: false },
+];
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('wiki');
+  const [selectedDoc, setSelectedDoc] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [checklists, setChecklists] = useState(INITIAL_CHECKLISTS);
+
+  // Filtro de Busca
+  const filteredProcedures = useMemo(() => {
+    if (!searchQuery) return [];
+    return PROCEDURES.filter(p => 
+      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.category.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery]);
+
+  // Alternar Checkbox
+  const toggleCheck = (id) => {
+    setChecklists(prev => prev.map(item => 
+      item.id === id ? { ...item, completed: !item.completed } : item
+    ));
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0f172a] text-slate-100 pb-24 font-sans selection:bg-amber-500/30">
+      
+      {/* HEADER FIXO */}
+      <header className="p-5 border-b border-slate-800 bg-[#0f172a]/80 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between">
+        {selectedDoc ? (
+          <button 
+            onClick={() => setSelectedDoc(null)} 
+            className="flex items-center text-amber-500 font-medium active:scale-95 transition-transform"
+          >
+            <ArrowLeft className="mr-2" size={20} /> Voltar
+          </button>
+        ) : (
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center">
+              <Layout size={18} className="text-[#0f172a] shadow-sm" />
+            </div>
+            <h1 className="text-lg font-bold tracking-tight uppercase italic">Step<span className="text-amber-500 italic">Bible</span></h1>
+          </div>
+        )}
+        <div className="text-[10px] bg-slate-800 px-2 py-1 rounded-full text-slate-400 uppercase tracking-widest font-bold">
+          Staff Only
+        </div>
+      </header>
+
+      <main className="p-4 max-w-md mx-auto">
+        
+        {/* SEÇÃO: WIKI (LISTA) */}
+        {activeTab === 'wiki' && !selectedDoc && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <section>
+              <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 px-1">Procedimentos Operacionais</h2>
+              <div className="grid gap-3">
+                {PROCEDURES.map(proc => (
+                  <button 
+                    key={proc.id}
+                    onClick={() => setSelectedDoc(proc)}
+                    className="group flex items-center justify-between p-4 bg-slate-900/50 border border-slate-800 rounded-2xl active:bg-slate-800 transition-all text-left"
+                  >
+                    <div>
+                      <p className="text-[10px] text-amber-500 font-bold uppercase mb-1">{proc.category}</p>
+                      <h3 className="font-semibold text-slate-100">{proc.title}</h3>
+                    </div>
+                    <ChevronRight className="text-slate-600 group-active:translate-x-1 transition-transform" size={20} />
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* DETALHE DO PROCEDIMENTO */}
+        {selectedDoc && (
+          <div className="animate-in fade-in slide-in-from-right-10 duration-300">
+            <div className="mb-6">
+              <span className="inline-block px-2 py-1 bg-amber-500/10 text-amber-500 text-[10px] font-bold rounded uppercase mb-2">
+                {selectedDoc.category}
+              </span>
+              <h2 className="text-3xl font-black text-white leading-tight">{selectedDoc.title}</h2>
+            </div>
+            
+            {selectedDoc.image && (
+              <div className="relative mb-6">
+                <img src={selectedDoc.image} alt="Referência" className="w-full h-56 object-cover rounded-3xl border border-slate-700 shadow-xl" />
+                <div className="absolute inset-0 rounded-3xl bg-gradient-to-t from-[#0f172a]/60 to-transparent"></div>
+              </div>
+            )}
+            
+            <div className="bg-slate-900/40 p-5 rounded-3xl border border-slate-800/50">
+              <p className="text-slate-300 leading-relaxed whitespace-pre-line text-[15px]">
+                {selectedDoc.content}
+              </p>
+            </div>
+
+            <div className="mt-8 p-4 bg-blue-500/5 border border-blue-500/10 rounded-2xl flex gap-3">
+              <Info className="text-blue-400 shrink-0" size={20} />
+              <p className="text-[11px] text-blue-300/80 italic leading-snug">
+                Dúvidas sobre este padrão? Acione o subgerente ou capitão de mesa via rádio.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* SEÇÃO: BUSCA */}
+        {activeTab === 'search' && (
+          <div className="space-y-6 animate-in fade-in duration-300">
+            <div className="relative group">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-amber-500 transition-colors" size={20} />
+              <input 
+                autoFocus
+                type="text"
+                placeholder="Pesquisar termo ou regra..."
+                className="w-full bg-slate-900 border border-slate-800 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all shadow-inner"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-3">
+              {searchQuery === "" ? (
+                <div className="text-center py-20">
+                  <div className="bg-slate-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Search className="text-slate-700" size={32} />
+                  </div>
+                  <p className="text-slate-500 text-sm">Digite algo para buscar na bíblia.</p>
+                </div>
+              ) : filteredProcedures.length > 0 ? (
+                filteredProcedures.map(proc => (
+                  <button 
+                    key={proc.id}
+                    onClick={() => { setSelectedDoc(proc); setActiveTab('wiki'); }}
+                    className="w-full p-4 bg-slate-900/40 border border-slate-800 rounded-2xl text-left hover:border-slate-600 transition-colors"
+                  >
+                    <div className="flex justify-between items-start mb-1">
+                      <h4 className="font-bold text-slate-200">{proc.title}</h4>
+                      <span className="text-[9px] bg-slate-800 px-2 py-0.5 rounded text-slate-400">{proc.category}</span>
+                    </div>
+                    <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{proc.content}</p>
+                  </button>
+                ))
+              ) : (
+                <div className="text-center py-20">
+                  <p className="text-slate-500 italic text-sm font-medium italic">Nenhum procedimento encontrado com "{searchQuery}"</p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* SEÇÃO: CHECKLISTS */}
+        {activeTab === 'checklists' && (
+          <div className="space-y-6 animate-in fade-in duration-300">
+            <header className="flex items-center justify-between px-1">
+              <div>
+                <h2 className="text-2xl font-black text-white tracking-tight">Checklist</h2>
+                <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest">Rotina Diária</p>
+              </div>
+              <div className="text-right">
+                <span className="text-2xl font-mono font-bold text-amber-500">
+                  {checklists.filter(c => c.completed).length}/{checklists.length}
+                </span>
+              </div>
+            </header>
+
+            <div className="space-y-2">
+              {checklists.map(item => (
+                <div 
+                  key={item.id}
+                  onClick={() => toggleCheck(item.id)}
+                  className={`flex items-center p-4 rounded-2xl border transition-all cursor-pointer select-none active:scale-[0.98] ${
+                    item.completed ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-slate-900 border-slate-800'
+                  }`}
+                >
+                  <div className={`w-6 h-6 rounded-lg flex items-center justify-center border-2 mr-4 transition-all ${
+                    item.completed ? 'bg-emerald-500 border-emerald-500 rotate-0' : 'border-slate-700 rotate-45'
+                  }`}>
+                    {item.completed && <CheckCircle2 size={16} className="text-[#0f172a]" strokeWidth={3} />}
+                  </div>
+                  <div className="flex-1">
+                    <span className={`block font-medium transition-all ${item.completed ? 'line-through text-slate-500 opacity-60 text-sm' : 'text-slate-200 text-[15px]'}`}>
+                      {item.task}
+                    </span>
+                    <span className="text-[9px] uppercase font-bold text-slate-600 mt-0.5 block">
+                      {item.category}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button 
+              onClick={() => setChecklists(INITIAL_CHECKLISTS)}
+              className="w-full py-4 text-slate-500 text-[10px] mt-4 uppercase font-black tracking-[0.2em] opacity-40 hover:opacity-100 transition-opacity"
+            >
+              Resetar Todas as Tarefas
+            </button>
+          </div>
+        )}
+
+      </main>
+
+      {/* NAVEGAÇÃO INFERIOR */}
+      <nav className="fixed bottom-0 left-0 right-0 h-20 bg-[#0f172a]/90 backdrop-blur-xl border-t border-slate-800/50 flex items-center justify-around px-6 z-40 pb-safe">
+        <NavButton 
+          active={activeTab === 'wiki'} 
+          onClick={() => {setActiveTab('wiki'); setSelectedDoc(null);}}
+          icon={<BookOpen size={22} />}
+          label="Wiki"
+        />
+        <NavButton 
+          active={activeTab === 'search'} 
+          onClick={() => {setActiveTab('search'); setSelectedDoc(null);}}
+          icon={<Search size={22} />}
+          label="Busca"
+        />
+        <NavButton 
+          active={activeTab === 'checklists'} 
+          onClick={() => {setActiveTab('checklists'); setSelectedDoc(null);}}
+          icon={<CheckSquare size={22} />}
+          label="Tarefas"
+        />
+      </nav>
+    </div>
+  );
+}
+
+// Sub-componente de Botão da Nav
+function NavButton({ active, icon, label, onClick }) {
+  return (
+    <button 
+      onClick={onClick}
+      className={`relative flex flex-col items-center justify-center w-16 h-16 transition-all ${
+        active ? 'text-amber-500 scale-110' : 'text-slate-500 opacity-70'
+      }`}
+    >
+      {active && (
+        <span className="absolute -top-1 w-1 h-1 bg-amber-500 rounded-full shadow-[0_0_8px_rgba(245,158,11,0.8)]"></span>
+      )}
+      <div className={`${active ? 'mb-1' : 'mb-1'}`}>
+        {icon}
+      </div>
+      <span className="text-[9px] font-bold uppercase tracking-wider">{label}</span>
+    </button>
+  );
+}
